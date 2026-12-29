@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#182B49">
+  <meta name="description" content="DeadlineDesk OS keeps assignments, deadlines, focus sessions, and campus essentials organized in one workspace.">
+  <title>DeadlineDesk OS — Academic Operating System</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("deadlinedesk-theme-v1");
+        var dark = saved ? saved === "dark" : true;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500;1,9..144,600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="styles.css?v=11">
+  <script src="pdf-attachments.js?v=11" defer></script>
+  <script src="app.js?v=11" defer></script>
+  <script src="deskpilot.js?v=11" defer></script>
+  <script src="os-upgrades.js?v=11" defer></script>
+  <script src="auth.js?v=11" defer></script>
+  <script src="campus-profile.js?v=11" defer></script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Primary sidebar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/></svg>
+        </span>
+        <span class="brand-word">Deadline<span>Desk</span></span>
+        <span class="os-badge">OS</span>
+      </div>
+      <nav aria-label="Main navigation" class="nav">
+        <div class="nav-label">WORKSPACE</div>
+        <button id="pendingTab" class="active" type="button">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></span>
+          <span>Overview</span>
+        </button>
+        <button id="universeTab" type="button">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-24 12 12)"/><circle cx="19" cy="8" r="1.3" fill="currentColor"/></svg></span>
+          <span>Universe</span>
+        </button>
+        <button id="calendarTab" type="button">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+          <span>Calendar</span>
+        </button>
+        <button id="completedTab" type="button">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></span>
+          <span>Completed</span>
+        </button>
+        <div class="nav-label nav-break">CAMPUS TOOLKIT</div>
+        <button id="hubTab" type="button">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg></span>
+          <span id="hubTabLabel">Campus Hub</span>
+        </button>
+        <button id="resourcesTab" type="button">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>
+          <span>Resources</span>
+        </button>
+        <button id="settingsTab" type="button">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></span>
+          <span>Settings</span>
+        </button>
+      </nav>
+      <div class="sidebar-note">
+        <div class="sidebar-note-head">
+          <span class="sidebar-dot" aria-hidden="true"></span>
+          <strong>One step at a time.</strong>
+        </div>
+        <p>Keep your college work organized and your mind clear.</p>
+        <small>Saved locally on this device</small>
+      </div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div class="topbar-path">
+          <span>DeadlineDesk OS</span>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <span class="crumb" id="topbarCrumb">Overview</span>
+        </div>
+        <div class="topbar-right">
+          <span id="demoRibbon" class="demo-ribbon" hidden>DEMO SANDBOX <button id="exitDemo" type="button">Exit</button></span>
+          <button type="button" id="osQuickActions" class="os-tools-trigger" aria-label="Open DeadlineDesk tools">✦ <span>Tools</span> <kbd>⌘K</kbd></button>
+          <span class="top-pill"><span class="live-dot" aria-hidden="true"></span>Saved on this device</span>
+          <button id="ddCampusSwitch" class="dd-campus-switch" type="button" aria-label="Change college" hidden>Choose campus</button>
+          <button id="ddAuthButton" class="dd-auth-top" type="button" aria-haspopup="dialog" aria-controls="ddAuthDialog" aria-label="Sign in with Google">Sign in</button>
+          <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">
+            <svg class="ico-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <svg class="ico-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <span id="themeToggleLabel">Dark</span>
+          </button>
+        </div>
+      </header>
+      <div class="content">
+        <section class="hero hero-v2" id="heroSection">
+          <div class="hero-grid" aria-hidden="true"></div>
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="spark" aria-hidden="true">✦</span> <span id="heroGreeting">WELCOME TO DEADLINEDESK OS</span></div>
+            <h1>Deadlines, meet<br><em>your match.</em></h1>
+            <p>One calm academic operating system for assignments, 3D orbital planning, focus sessions, and campus essentials.</p>
+            <div class="hero-actions">
+              <button id="newBtn" class="hero-cta" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Add assignment</span>
+              </button>
+              <button id="heroUniverse" type="button" class="hero-ghost">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-24 12 12)"/></svg>
+                <span>Launch 3D Universe</span>
+              </button>
+              <button id="heroHub" type="button" class="hero-ghost hero-ghost-subtle">
+                <span id="heroHubLabel">Campus Hub</span>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+              </button>
+            </div>
+            <div class="hero-foot"><span class="pulse-dot" aria-hidden="true"></span> Interactive 3D · Hover or tap cards</div>
+          </div>
+
+          <div class="art-3d" id="artStage">
+            <div class="desk-glow" aria-hidden="true"></div>
+            <div class="desk-orbit orbit-a" aria-hidden="true"></div>
+            <div class="desk-orbit orbit-b" aria-hidden="true"></div>
+
+            <div class="desk-scene" id="deskScene">
+              <!-- Extruded 3D Study Notebook -->
+              <div class="desk-notebook" aria-hidden="true">
+                <div class="nb-shadow"></div>
+                <div class="nb-pages-side"></div>
+                <div class="nb-pages-bottom"></div>
+                <div class="nb-spine"></div>
+                <div class="nb-ribbon"></div>
+                <div class="nb-cover">
+                  <div class="nb-crest">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  </div>
+                  <div class="nb-label">STUDY LOG</div>
+                  <div class="nb-lines">
+                    <span></span><span></span><span class="short"></span>
+                  </div>
+                  <div class="nb-band"></div>
+                </div>
+              </div>
+
+              <!-- Extruded 3D Desk Calendar Block -->
+              <div class="desk-calendar" aria-hidden="true">
+                <div class="cal-rings"><span></span><span></span></div>
+                <div class="cal-side"></div>
+                <div class="cal-face">
+                  <div class="cal-head" id="heroCalMonth">DEC</div>
+                  <div class="cal-body">
+                    <strong id="heroCalDay">01</strong>
+                    <span class="cal-pill" id="heroCalWeekday">TUE</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Floating Interactive 3D Assignment Cards -->
+              <div class="hero-float-cards" id="heroFloatCards" aria-label="Highlighted upcoming assignments"></div>
+            </div>
+          </div>
+        </section>
+        <section id="dashboardPage" class="page-view">
+          <section class="bento-grid" aria-label="Productivity overview">
+            <!-- KPI 1: Pending -->
+            <div class="bento-card bento-kpi">
+              <div class="bento-top">
+                <span class="bento-label">Pending assignments</span>
+                <span class="bento-ico mint" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value-row">
+                <strong id="pendingCount" class="kpi-num">0</strong>
+                <small id="pendingSub">To get done</small>
+              </div>
+              <div class="urgency-bar" aria-hidden="true">
+                <span class="urgency-overdue" id="urgencyOverdueBar"></span>
+                <span class="urgency-upcoming" id="urgencyUpcomingBar"></span>
+              </div>
+            </div>
+
+            <!-- KPI 2: Due in 7 days -->
+            <div class="bento-card bento-kpi">
+              <div class="bento-top">
+                <span class="bento-label">Due in 7 days</span>
+                <span class="bento-ico orange" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value-row">
+                <strong id="soonCount" class="kpi-num">0</strong>
+                <small id="soonSub">Coming up soon</small>
+              </div>
+              <div class="week-spark" id="weekLoadBars" aria-hidden="true"></div>
+            </div>
+
+            <!-- KPI 3: Completed with Circular Progress Ring -->
+            <div class="bento-card bento-kpi bento-completion">
+              <div class="bento-top">
+                <span class="bento-label">Completed</span>
+                <span class="bento-ico forest" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                </span>
+              </div>
+              <div class="completion-body">
+                <div class="kpi-value-row">
+                  <strong id="doneCount" class="kpi-num">0</strong>
+                  <small id="doneSub">Nice work</small>
+                </div>
+                <div class="ring-wrap" aria-label="Completion rate">
+                  <svg class="progress-ring" viewBox="0 0 64 64" width="60" height="60" aria-hidden="true">
+                    <circle class="ring-track" cx="32" cy="32" r="26"/>
+                    <circle class="ring-fill" id="completionRingFill" cx="32" cy="32" r="26"/>
+                  </svg>
+                  <span class="ring-pct" id="completionRateText">0%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bento 4: Focused Study Timer -->
+            <section class="bento-card bento-timer" aria-label="Focused study timer">
+              <div class="timer-head">
+                <div>
+                  <span class="micro-label">DEEP WORK</span>
+                  <h3>Focus study timer</h3>
+                </div>
+                <div class="timer-head-right">
+                  <span class="mini-badge" id="timerSessionsBadge">0 sessions today</span>
+                  <button type="button" class="icon-toggle" id="timerZenBtn" aria-label="Open distraction-free focus mode" title="Distraction-free Focus Mode">⛶</button>
+                  <button type="button" class="icon-toggle" id="timerMute" aria-label="Mute completion chime" title="Toggle completion sound">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="timer-body">
+                <div class="timer-ring-box">
+                  <svg class="timer-ring" viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">
+                    <circle class="timer-track" cx="60" cy="60" r="52"/>
+                    <circle class="timer-fill" id="timerRingFill" cx="60" cy="60" r="52"/>
+                  </svg>
+                  <div class="timer-readout">
+                    <strong id="timerDisplay">25:00</strong>
+                    <span id="timerStateLabel">Ready</span>
+                  </div>
+                </div>
+
+                <div class="timer-controls-col">
+                  <div class="timer-presets" role="group" aria-label="Timer duration presets">
+                    <button type="button" class="preset-btn active" data-minutes="25" data-mode="Focus">25m Focus</button>
+                    <button type="button" class="preset-btn" data-minutes="50" data-mode="Deep Work">50m Deep</button>
+                    <button type="button" class="preset-btn" data-minutes="15" data-mode="Sprint">15m Sprint</button>
+                    <button type="button" class="preset-btn break-preset" data-minutes="5" data-mode="Break">5m Break</button>
+                  </div>
+
+                  <label class="timer-target-label">
+                    <span>Linked assignment</span>
+                    <select id="timerTaskSelect" aria-label="Select assignment to study">
+                      <option value="">General study session</option>
+                    </select>
+                  </label>
+
+                  <div class="timer-actions">
+                    <button type="button" class="primary" id="timerToggle">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                      <span>Start focus</span>
+                    </button>
+                    <button type="button" class="secondary" id="timerReset">Reset</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Bento 5: Today's Pulse -->
+            <section class="bento-card bento-pulse" aria-label="Today's study pulse">
+              <div class="bento-top">
+                <div>
+                  <span class="micro-label">TODAY'S PULSE</span>
+                  <h3 class="pulse-title">Up next on your desk</h3>
+                </div>
+                <span class="mini-badge orange-pill" id="pulseDayBadge">Today</span>
+              </div>
+              <div class="pulse-next" id="pulseNext"></div>
+              <div class="pulse-classes">
+                <div class="pulse-subhead">
+                  <span>Personal classes today</span>
+                  <button type="button" class="link-btn" id="pulseOpenHub">Timetable →</button>
+                </div>
+                <div id="pulseClasses" class="pulse-class-list"></div>
+              </div>
+              <div class="pulse-subjects">
+                <div class="pulse-subhead">
+                  <span>Subject workload</span>
+                  <span class="tiny-muted" id="subjectMixTotal">0 subjects</span>
+                </div>
+                <div id="subjectMixBars" class="subject-mix-list"></div>
+              </div>
+            </section>
+          </section>
+
+          <section class="command-strip" aria-label="Next action and deadline timeline">
+            <div class="bento-card next-action-card" id="nextActionCard"></div>
+            <div class="bento-card timeline-card">
+              <div class="bento-top">
+                <div>
+                  <span class="micro-label">UPCOMING TIMELINE</span>
+                  <h3 class="pulse-title">Deadlines ahead</h3>
+                </div>
+                <span class="mini-badge" id="timelineTotalBadge">0 upcoming</span>
+              </div>
+              <div id="timelineStrip" class="timeline-strip"></div>
+            </div>
+          </section>
+
+          <section aria-labelledby="listHeading" class="stream-section">
+            <div class="heading">
+              <div>
+                <h2 id="listHeading">Upcoming assignments</h2>
+                <p>Closest deadlines come first</p>
+              </div>
+              <div class="heading-right">
+                <button type="button" id="quickUploadPdf" class="secondary pdf-shortcut">📄 Upload PDF</button>
+                <button type="button" class="secondary universe-pill-btn" id="streamUniverseBtn">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-24 12 12)"/></svg>
+                  <span>3D Universe</span>
+                </button>
+                <span id="listCount" class="count">0 assignments</span>
+              </div>
+            </div>
+
+            <form id="quickAddForm" class="quick-add-bar" aria-label="Quick add assignment">
+              <input id="quickTitle" type="text" maxlength="120" required placeholder="Quick add assignment title…" aria-label="Assignment title">
+              <input id="quickSubject" type="text" maxlength="80" required placeholder="Subject" aria-label="Subject">
+              <input id="quickDue" type="date" required aria-label="Due date">
+              <select id="quickPriority" aria-label="Priority">
+                <option value="medium">Medium</option>
+                <option value="high">High priority</option>
+                <option value="low">Low</option>
+              </select>
+              <button type="submit" class="primary quick-add-submit">＋ Add</button>
+            </form>
+
+            <div class="stream-toolbar">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="listSearch" type="search" placeholder="Search title, subject, or source..." aria-label="Filter assignments">
+              </div>
+              <div class="toolbar-controls">
+                <select id="listSort" class="sort-select" aria-label="Sort assignments">
+                  <option value="due">Sort: Earliest due</option>
+                  <option value="priority">Sort: Priority</option>
+                  <option value="subject">Sort: Subject</option>
+                  <option value="title">Sort: Title</option>
+                </select>
+                <div class="filter-pills" id="filterGroup" role="group" aria-label="Filter by urgency">
+                  <button type="button" class="filter-pill active" data-filter="all">All</button>
+                  <button type="button" class="filter-pill" data-filter="soon">Due in 7d</button>
+                  <button type="button" class="filter-pill" data-filter="overdue">Overdue</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="feedback" role="status" hidden></div>
+            <div id="list"></div>
+          </section>
+          <footer>DeadlineDesk OS · Academic Command Center</footer>
+        </section>
+
+        <section id="universePage" class="page-view" hidden>
+          <div class="module-intro">
+            <div>
+              <span class="module-eyebrow">INTERACTIVE 3D SPACE</span>
+              <h2>Deadline Universe<span class="accent-dot">.</span></h2>
+              <p>Urgency shapes each orbit. Drag to rotate, pinch or scroll to zoom, and tap or click a planet to see its assignment.</p>
+            </div>
+            <button type="button" class="secondary" id="universeBack2D">← Back to 2D Overview</button>
+          </div>
+
+          <div class="universe-shell" id="universeShell">
+            <div class="universe-hud-top">
+              <div class="universe-controls" role="group" aria-label="Universe display controls">
+                <button type="button" class="uni-btn active" id="uniFilterPending" data-unifilter="pending">Pending</button>
+                <button type="button" class="uni-btn" id="uniFilterAll" data-unifilter="all">All tasks</button>
+                <button type="button" class="uni-btn" id="universeOrbitToggle" aria-pressed="false">Pause orbit</button>
+                <button type="button" class="uni-btn" id="universeReset">Reset view</button>
+              </div>
+              <span class="uni-engine-badge" id="universeEngineBadge">Ready</span>
+            </div>
+
+            <div class="universe-viewport" id="universeStage">
+              <div class="universe-loading" id="universeLoading" hidden>
+                <div class="uni-spinner" aria-hidden="true"></div>
+                <span>Initializing 3D Deadline Universe…</span>
+              </div>
+              <div class="universe-tooltip" id="universeTooltip" hidden role="status"></div>
+              <div id="universeEmpty" class="universe-empty" hidden>
+                <p id="universeEmptyMessage">No assignments in this orbit yet.</p>
+                <button id="universeEmptyAction" type="button">Add assignment</button>
+              </div>
+            </div>
+
+            <div class="universe-hud-bottom">
+              <div class="uni-legend">
+                <span><i class="dot-urgent"></i> Inner orbit · Overdue / ≤ 1d</span>
+                <span><i class="dot-soon"></i> Mid orbit · 2–7 days</span>
+                <span><i class="dot-calm"></i> Outer orbit · 7d+ / Done</span>
+              </div>
+              <span class="uni-hint">Drag to rotate · Pinch or scroll to zoom · Tap a planet for details</span>
+            </div>
+          </div>
+
+          <div class="tool-panel universe-tray">
+            <div class="panel-heading">
+              <div>
+                <span class="micro-label">QUICK ACCESS ORBIT LIST</span>
+                <h3>Assignments in orbit</h3>
+              </div>
+              <span class="tiny-muted" id="universeCountBadge">0 objects</span>
+            </div>
+            <div id="universeQuickList" class="universe-quick-grid"></div>
+          </div>
+        </section>
+        <section id="calendarPage" class="page-view" hidden>
+          <div class="module-intro"><div><span class="module-eyebrow">THE BIG PICTURE</span><h2>Your deadline calendar<span class="accent-dot">.</span></h2><p>See what's coming, one day at a time. Select a date to inspect its assignments.</p></div><span class="module-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg></span></div>
+          <div class="tool-panel calendar-panel">
+            <div class="calendar-toolbar"><div><span class="micro-label">ASSIGNMENT PLANNER</span><h3 id="monthLabel"></h3></div><div class="calendar-controls"><div class="cal-view-switch" role="group" aria-label="Calendar view"><button type="button" class="cal-view-btn active" id="calViewMonth" data-calview="month">Month</button><button type="button" class="cal-view-btn" id="calViewWeek" data-calview="week">Week</button></div><button class="icon-btn" id="monthPrev" type="button" aria-label="Previous">←</button><button class="icon-btn" id="monthToday" type="button">Today</button><button class="icon-btn" id="monthNext" type="button" aria-label="Next">→</button></div></div>
+            <div class="calendar-grid" id="calendarGrid" aria-label="Assignment calendar"></div>
+          </div>
+          <div class="tool-panel" id="calendarSelection"><div class="panel-heading"><h3>Select a calendar day</h3><p>Assignments for your chosen date will appear here.</p></div></div>
+        </section>
+        <section id="hubPage" class="page-view" hidden>
+          <div class="module-intro"><div><span class="module-eyebrow">YOUR CAMPUS CORNER</span><h2><span id="ddCampusName">Choose your campus</span><span class="accent-dot">.</span></h2><p id="ddCampusDescription">Sign in and select your college to see your student hub.</p></div><span class="module-symbol" aria-hidden="true">🎓</span></div>
+          <div class="disclaimer"><span>ⓘ</span><span>Your personal timetable, attendance and group shortcuts are saved in this browser. DeadlineDesk does not read WhatsApp conversations or access private student portals.</span></div>
+          <div class="tool-panel dd-campus-hub-card">
+            <div class="panel-heading dd-campus-head"><div><span class="micro-label">PERSONALIZED LINKS</span><h3 id="ddCampusQuickHeading">Your student hub</h3></div><button id="ddCampusChange" type="button" class="dd-campus-change-btn">Sign in to choose</button></div>
+            <div class="quick-grid" id="ddCampusQuickLinks" aria-live="polite"></div>
+          </div>
+          <div class="tool-panel dd-campus-whatsapp" id="ddWhatsappCard" hidden>
+            <div class="panel-heading"><div><span class="micro-label">CLASS ASSIGNMENT GROUP</span><h3>WhatsApp group shortcut</h3></div><span class="mini-badge">Private · on this device</span></div>
+            <p class="dd-campus-intro" id="ddWhatsappIntro"></p>
+            <form id="ddWhatsappForm" class="tool-form"><label>Class WhatsApp group invitation URL<input id="ddWhatsappURL" type="url" maxlength="450" inputmode="url" autocomplete="off" placeholder="https://chat.whatsapp.com/..." required></label>
+              <div class="dd-campus-whatsapp-actions"><button class="primary form-submit" type="submit">Save group link</button><a id="ddWhatsappOpen" class="dd-campus-open-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open WhatsApp group ↗</a><button id="ddWhatsappRemove" type="button" class="dd-campus-remove" hidden>Remove link</button></div>
+              <p id="ddWhatsappStatus" class="dd-campus-status" role="status" aria-live="polite"></p>
+              <p class="helper-note">Only <strong>chat.whatsapp.com</strong> group invite links are accepted. The shortcut stays on this device; assignment messages are not imported.</p>
+            </form>
+          </div>
+          <div class="tools-two">
+            <div class="tool-panel"><div class="panel-heading"><div><span class="micro-label">MY CLASSES</span><h3>Weekly timetable</h3></div><span class="mini-badge">Personal</span></div>
+              <form id="classForm" class="tool-form"><label>Subject<input id="classSubject" maxlength="65" required placeholder="e.g. Mathematics"></label><div class="form-duo"><label>Day<select id="classDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></label><label>Time<input id="classTime" type="time" required></label></div><label>Room / location (optional)<input id="classRoom" maxlength="65" placeholder="e.g. Lab 2"></label><button class="primary form-submit" type="submit">＋ Add class</button></form>
+              <div id="classList" class="tool-list"></div>
+            </div>
+            <div class="tool-panel"><div class="panel-heading"><div><span class="micro-label">PERSONAL TRACKING</span><h3>Attendance log</h3></div><span class="mini-badge">Personal</span></div>
+              <p class="helper-note">Track your own attendance. Figures here are not official campus records. Dashed marker shows 75% target.</p><form id="attendanceForm" class="tool-form"><label>Course name<input id="attendanceCourse" maxlength="65" required placeholder="e.g. Engineering Physics"></label><div class="form-duo"><label>Classes attended<input id="attendancePresent" type="number" min="0" max="9999" value="0" required></label><label>Total classes<input id="attendanceTotal" type="number" min="0" max="9999" value="0" required></label></div><button class="primary form-submit" type="submit">＋ Track course</button></form>
+              <div id="attendanceList" class="tool-list"></div>
+            </div>
+          </div>
+        </section>
+        <section id="resourcesPage" class="page-view" hidden>
+          <div class="module-intro"><div><span class="module-eyebrow">YOUR KNOWLEDGE BASE</span><h2>Resources & notes<span class="accent-dot">.</span></h2><p>Make your own library of course links and important campus information.</p></div><span class="module-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8M8 11h6"/></svg></span></div>
+          <div class="disclaimer"><span>ⓘ</span><span>Personal bookmarks and notes, saved only in this browser. This page does not fetch private Hub announcements or documents.</span></div>
+          <div class="tools-two">
+            <div class="tool-panel"><div class="panel-heading"><div><span class="micro-label">SAVE FOR LATER</span><h3>My study links</h3></div><span class="mini-badge">Bookmarks</span></div>
+              <form id="resourceForm" class="tool-form"><label>Link title<input id="resourceTitle" maxlength="90" placeholder="e.g. C++ Notes" required></label><label>Course / category<input id="resourceCategory" maxlength="60" placeholder="e.g. Programming" required></label><label>URL<input id="resourceURL" type="url" placeholder="https://..." required></label><button class="primary form-submit" type="submit">＋ Save resource</button></form>
+              <div id="resourceList" class="tool-list"></div>
+            </div>
+            <div class="tool-panel"><div class="panel-heading"><div><span class="micro-label">DON'T FORGET</span><h3>My announcements</h3></div><span class="mini-badge">Notes</span></div>
+              <form id="noticeForm" class="tool-form"><label>Title<input id="noticeTitle" maxlength="100" placeholder="e.g. Lab report submission" required></label><label>Details<textarea id="noticeText" rows="4" maxlength="1000" placeholder="Record a classroom notice, announcement or reminder..." required></textarea></label><button class="primary form-submit" type="submit">＋ Save note</button></form>
+              <div id="noticeList" class="tool-list"></div>
+            </div>
+          </div>
+        </section>
+        <section id="settingsPage" class="page-view" hidden>
+          <div class="module-intro"><div><span class="module-eyebrow">PREFERENCES &amp; PRIVACY</span><h2>Settings<span class="accent-dot">.</span></h2><p>Manage your profile, appearance, campus hub, and how your data is stored.</p></div><span class="module-symbol" aria-hidden="true">⚙</span></div>
+          <div class="tools-two">
+            <div class="tool-panel">
+              <div class="panel-heading"><div><span class="micro-label">ACCOUNT &amp; CAMPUS</span><h3>Profile &amp; Institution</h3></div></div>
+              <p class="helper-note" id="settingsAccountSummary">Signed out (Guest mode). Sign in with Google to personalize your display name and campus hub.</p>
+              <div class="settings-actions">
+                <button type="button" class="primary" id="settingsOpenAuth">Manage Google account &amp; name</button>
+                <button type="button" class="secondary" id="settingsOpenCampus">Change college / Campus Hub</button>
+              </div>
+              <div class="panel-heading" style="margin-top:22px"><div><span class="micro-label">APPEARANCE</span><h3>Theme &amp; Guided Tour</h3></div></div>
+              <div class="settings-actions">
+                <button type="button" class="secondary" id="settingsToggleTheme">Toggle Light / Dark mode</button>
+                <button type="button" class="secondary" id="settingsStartTour">Replay welcome tour</button>
+              </div>
+            </div>
+            <div class="tool-panel">
+              <div class="panel-heading"><div><span class="micro-label">PRIVACY &amp; STORAGE</span><h3>Your data on this device</h3></div><span class="mini-badge">Private by default</span></div>
+              <p class="helper-note">Your assignments, attached PDFs, timetable, attendance notes, and personal WhatsApp group shortcut are saved locally in this browser. They are not automatically synced to a cloud database across devices.</p>
+              <div class="settings-actions">
+                <button type="button" class="primary" id="settingsOpenBackup">Export or restore JSON backup</button>
+              </div>
+              <details class="dev-diagnostics">
+                <summary>Developer diagnostics</summary>
+                <div id="settingsDiagnosticsBody" class="dev-diag-body">Checking system status…</div>
+              </details>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile navigation">
+    <button type="button" class="mob-nav-btn active" data-mobnav="dashboard" id="mobNavOverview"><span>⌂</span><small>Overview</small></button>
+    <button type="button" class="mob-nav-btn" data-mobnav="universe" id="mobNavUniverse"><span>◎</span><small>Universe</small></button>
+    <button type="button" class="mob-nav-btn" data-mobnav="calendar" id="mobNavCalendar"><span>▦</span><small>Calendar</small></button>
+    <button type="button" class="mob-nav-btn" data-mobnav="hub" id="mobNavHub"><span>◈</span><small>Campus</small></button>
+    <button type="button" class="mob-nav-btn" data-mobnav="settings" id="mobNavSettings"><span>⚙</span><small>Settings</small></button>
+  </nav>
+  <div id="zenFocusOverlay" class="zen-focus-overlay" hidden role="dialog" aria-modal="true" aria-label="Distraction-free focus timer">
+    <div class="zen-focus-card">
+      <button type="button" class="zen-close-btn" id="zenCloseBtn" aria-label="Exit focus mode">Exit Zen Mode ×</button>
+      <span class="micro-label">DISTRACTION-FREE FOCUS</span>
+      <h2 id="zenTaskLabel">General study session</h2>
+      <div class="zen-time" id="zenTimeDisplay">25:00</div>
+      <p id="zenStateLabel">Ready</p>
+      <div class="zen-actions">
+        <button type="button" class="primary" id="zenToggleBtn">Start focus</button>
+        <button type="button" class="secondary" id="zenResetBtn">Reset</button>
+      </div>
+    </div>
+  </div>
+  <dialog id="editor" class="modal" aria-labelledby="editorHeading">
+    <form id="form">
+      <header><h2 id="editorHeading">New assignment</h2><button class="close" id="closeEditor" type="button" aria-label="Close editor">×</button></header>
+      <div class="fields">
+        <label>Assignment title *<input id="title" required maxlength="120" placeholder="e.g. Data Structures Lab Report"></label>
+        <div class="two">
+          <label>Subject *<input id="subject" required maxlength="80" placeholder="e.g. Computer Science"></label>
+          <label>Due date *<input id="due" required type="date"></label>
+        </div>
+        <div class="two">
+          <label>Original source *<input id="source" required maxlength="300" placeholder="e.g. WhatsApp, LMS, classroom"></label>
+          <label>Priority<select id="priority"><option value="medium">Medium</option><option value="high">High priority</option><option value="low">Low</option></select></label>
+        </div>
+        <label>Instructions / notes<textarea id="notes" rows="4" maxlength="5000" placeholder="Submission details and requirements..."></textarea></label>
+        <div class="pdf-upload-card">
+          <label class="pdf-label" for="assignmentPdf">📄 Assignment PDF <span class="pdf-optional">(optional)</span></label>
+          <input id="assignmentPdf" type="file" accept=".pdf,application/pdf" aria-describedby="pdfUploadHelp pdfUploadStatus">
+          <p id="pdfUploadHelp" class="pdf-help">PDF only · Max 10 MB · Saved in this browser, not uploaded to a shared server.</p>
+          <div id="pdfExisting" class="pdf-existing" hidden><span id="pdfExistingName"></span><label class="pdf-remove-toggle"><input type="checkbox" id="pdfRemove"> Remove current PDF</label></div>
+          <p id="pdfUploadStatus" class="pdf-upload-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <footer><button class="secondary" id="cancelEditor" type="button">Cancel</button><button class="primary" type="submit">Save assignment</button></footer>
+    </form>
+  </dialog>
+  <dialog id="detail" class="modal" aria-labelledby="detailTitle">
+    <header><h2 id="detailTitle"></h2><button class="close" id="closeDetail" type="button" aria-label="Close details">×</button></header>
+    <div class="details">
+      <section><strong>SUBJECT</strong><p id="detailSubject"></p></section>
+      <section><strong>DUE DATE</strong><p id="detailDue"></p></section>
+      <section><strong>ORIGINAL SOURCE</strong><p id="detailSource"></p></section>
+      <section><strong>INSTRUCTIONS & NOTES</strong><p id="detailNotes"></p></section>
+      <section id="detailPdfSection" hidden><strong>ATTACHED PDF</strong>
+        <div class="pdf-detail-row"><span id="detailPdfName"></span><button type="button" class="secondary" id="detailPdfOpen">Open PDF ↗</button><button type="button" class="secondary" id="detailPdfDownload">Download</button></div>
+        <p class="pdf-help">This PDF is stored only in the browser where it was attached.</p>
+      </section>
+    </div>
+    <footer><button class="secondary" id="toggle" type="button">Mark complete</button><button class="primary" id="edit" type="button">Edit assignment</button></footer>
+  </dialog>
+  <button id="chatLaunch" class="chat-launch" aria-controls="chatPanel" aria-expanded="false" type="button">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M19 3l-1.5 1.5"/></svg>
+    <span>DeskPilot AI</span>
+  </button>
+  <div id="dpBackdrop" class="dp-backdrop" hidden></div>
+  <section id="chatPanel" class="chat dp-panel" aria-label="DeskPilot AI academic assistant" hidden>
+    <div class="dp-shell">
+      <!-- Collapsible Conversation History Drawer -->
+      <aside class="dp-history" id="dpHistoryPane" aria-label="Conversation history" hidden>
+        <div class="dp-history-head">
+          <span>Conversations</span>
+          <button type="button" class="dp-icon-sm" id="dpHistoryClose" aria-label="Close history">×</button>
+        </div>
+        <button type="button" class="dp-new-thread-btn" id="dpNewChatSide">＋ New chat</button>
+        <div id="dpThreadList" class="dp-thread-list"></div>
+      </aside>
+
+      <!-- Main Chat Column -->
+      <div class="dp-main">
+        <div class="chat-head">
+          <div class="chat-head-id">
+            <button id="dpHistoryToggle" class="dp-head-btn" type="button" aria-label="Toggle conversation history" title="History">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+            </button>
+            <span class="chat-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </span>
+            <div>
+              <div class="dp-title-row">
+                <b>DeskPilot AI</b>
+                <span class="dp-status-badge" id="dpEngineBadge"><i class="dp-status-dot" aria-hidden="true"></i><span>Checking…</span></span>
+              </div>
+              <small id="chatIndexStatus">Ready · Academic study assistant</small>
+            </div>
+          </div>
+          <div class="dp-head-actions">
+            <button id="dpNewChatBtn" class="dp-head-btn" type="button" aria-label="New conversation" title="New chat">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button id="dpExpandBtn" class="dp-head-btn" type="button" aria-label="Toggle full-screen view" title="Full-screen view">
+              <svg class="ico-expand" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              <svg class="ico-collapse" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+            <button id="chatClose" class="dp-head-btn" type="button" aria-label="Close DeskPilot" title="Close">×</button>
+          </div>
+        </div>
+
+        <!-- 4 Study Modes -->
+        <div class="dp-mode-bar" id="dpModeBar" role="tablist" aria-label="DeskPilot study modes">
+          <button type="button" class="dp-mode-btn active" data-mode="ask" role="tab" aria-selected="true">Ask</button>
+          <button type="button" class="dp-mode-btn" data-mode="study" role="tab" aria-selected="false">Study</button>
+          <button type="button" class="dp-mode-btn" data-mode="planner" role="tab" aria-selected="false">Planner</button>
+          <button type="button" class="dp-mode-btn" data-mode="workspace" role="tab" aria-selected="false">Workspace</button>
+        </div>
+
+        <!-- Consent & Offline Privacy Controls -->
+        <div class="dp-privacy-bar">
+          <label class="dp-toggle-chip" title="Allow sending a minimal summary of your saved browser records to the cloud model">
+            <input type="checkbox" id="dpConsentToggle">
+            <span>Share workspace context</span>
+          </label>
+          <label class="dp-toggle-chip" title="Use fast offline deadline lookup without AI">
+            <input type="checkbox" id="dpOfflineToggle">
+            <span>Basic lookup only</span>
+          </label>
+        </div>
+
+        <!-- Clear AI Status Banner -->
+        <div class="dp-config-banner" id="dpConfigBanner" hidden>
+          <span>Conversational AI is currently unavailable. <b>Workspace</b> mode still answers your assignment &amp; deadline questions.</span>
+          <button type="button" class="dp-banner-btn" id="dpSwitchWorkspaceBtn">Use Workspace</button>
+        </div>
+
+        <div id="messages" class="messages" role="log" aria-live="polite"></div>
+
+        <!-- Stream / Regenerate Controls -->
+        <div class="dp-stream-controls" id="dpStreamControls" hidden>
+          <button type="button" class="dp-ctrl-btn danger" id="dpStopBtn" hidden>■ Stop generating</button>
+          <button type="button" class="dp-ctrl-btn" id="dpRegenerateBtn" hidden>↻ Regenerate</button>
+        </div>
+
+        <div class="suggestions" id="chatSuggestions"></div>
+
+        <!-- Modern Attachment-Ready Composer -->
+        <form id="chatForm" class="dp-composer">
+          <div class="dp-attached-row" id="dpAttachedChip" hidden>
+            <span id="dpAttachedName"></span>
+            <button type="button" id="dpAttachedRemove" aria-label="Remove attachment">×</button>
+          </div>
+          <textarea id="chatInput" rows="1" aria-label="Message DeskPilot AI" maxlength="4000" placeholder="Ask a question, paste code, or check deadlines..."></textarea>
+          <div class="dp-composer-bar">
+            <div class="dp-composer-left">
+              <input type="file" id="dpAttachInput" accept=".txt,.md,.js,.ts,.py,.cpp,.c,.h,.java,.css,.html,.json,.csv" hidden>
+              <button type="button" class="dp-attach-btn" id="dpAttachBtn" title="Attach code or notes file (.txt, .md, .cpp, .py, .js)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                <span>Attach</span>
+              </button>
+              <span class="dp-mode-pill" id="dpActiveModePill">Ask · Offline</span>
+            </div>
+            <div class="dp-composer-right">
+              <span class="dp-kbd-hint">Enter ↵</span>
+              <button type="submit" id="dpSendBtn" class="dp-send-btn" aria-label="Send message">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              </button>
+            </div>
+          </div>
+        </form>
+        <div class="chat-note" id="dpFooterNote">Private by default · Your assignments stay on this device unless you share context</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Academic OS quick tools: all data stays in this browser unless explicitly exported. -->
+  <dialog id="osToolsDialog" class="os-dialog" aria-labelledby="osToolsTitle">
+    <div class="os-dialog-head">
+      <div><span class="os-kicker">DEADLINEDESK OS</span><h2 id="osToolsTitle">Make your day easier.</h2><p>Capture, analyze, showcase and protect your academic work.</p></div>
+      <button type="button" class="os-close" data-os-close aria-label="Close tools">×</button>
+    </div>
+    <div class="os-tabs" role="tablist" aria-label="Academic tools">
+      <button type="button" data-os-tab="capture" class="active" role="tab" aria-selected="true">✦ Smart capture</button>
+      <button type="button" data-os-tab="insights" role="tab" aria-selected="false">◷ Insights</button>
+      <button type="button" data-os-tab="backup" role="tab" aria-selected="false">⇩ Backup</button>
+      <button type="button" data-os-tab="demo" role="tab" aria-selected="false">◈ Demo mode</button>
+      <button type="button" data-os-tab="install" role="tab" aria-selected="false">▣ Install</button>
+    </div>
+    <section class="os-tool-page" id="osCapturePage">
+      <div class="os-section-head"><h3>Paste an assignment announcement</h3><span class="os-pill">Preview before saving</span></div>
+      <p>We'll suggest fields from the text. If a date is missing or ambiguous, you'll choose it yourself. Nothing is saved automatically.</p>
+      <label class="os-field">Announcement text<textarea id="osCaptureText" rows="6" maxlength="7000" placeholder="Example: Submit the Physics lab report by 10 December 2026. Include experiments 1–3 and upload the PDF to LMS."></textarea></label>
+      <label class="os-field">Where did you receive it?<select id="osCaptureSource"><option value="Classroom announcement">Classroom announcement</option><option value="WhatsApp">WhatsApp</option><option value="Google Classroom">Google Classroom</option><option value="LMS">LMS</option><option value="Email">Email</option><option value="Other">Other</option></select></label>
+      <div class="os-buttons"><button type="button" id="osCaptureExtract" class="os-action-primary">✦ Extract assignment</button><button type="button" id="osCaptureAskAI" class="os-action-secondary">Ask DeskPilot for help</button></div>
+      <div id="osCaptureResult" class="os-capture-result" hidden role="status"></div>
+    </section>
+    <section class="os-tool-page" id="osInsightsPage" hidden><div class="os-section-head"><h3>Progress at a glance</h3><span class="os-pill">Your own records</span></div><p>Stats use only what you've saved in this browser. Older completed assignments may lack completion timestamps.</p><div id="osInsightsContent"></div></section>
+    <section class="os-tool-page" id="osBackupPage" hidden><div class="os-section-head"><h3>Your data, your control</h3><span class="os-pill">JSON backup</span></div><p>Export a copy of assignments, classes, attendance, resources, notes and focus history. Chat transcripts and attached PDF files are excluded. Download PDFs separately before changing devices.</p><div class="os-buttons"><button type="button" class="os-action-primary" id="osExportBtn">⇩ Download backup</button><label class="os-upload-btn">Choose backup file<input type="file" accept=".json,application/json" id="osBackupFile" hidden></label></div><div id="osImportPreview" hidden></div></section>
+    <section class="os-tool-page" id="osDemoPage" hidden><div class="os-section-head"><h3>Show off DeadlineDesk</h3><span class="os-pill">No real data changed</span></div><p>Start a temporary demonstration with fictional student assignments, classes, and resources. It's perfect for showing your project to teachers.</p><div class="os-buttons"><button type="button" id="osStartDemo" class="os-action-primary">◈ Launch demo sandbox</button><button type="button" id="osTakeTour" class="os-action-secondary">Start guided tour</button><button type="button" id="osEndDemo" class="os-action-secondary" hidden>Exit demo and restore my work</button></div><div class="os-demo-note">Demo edits only change temporary in-memory data. Refreshing the page restores your actual records.</div></section>
+    <section class="os-tool-page" id="osInstallPage" hidden><div class="os-section-head"><h3>DeadlineDesk on your home screen</h3><span class="os-pill">Installable web app</span></div><p>Use this website like an app on your device. The app shell can work offline, and saved assignment information stays in browser storage.</p><button type="button" class="os-action-primary" id="osInstallBtn">Install DeadlineDesk</button><p id="osInstallHint" class="os-install-hint">If installation isn't available, use your browser's “Add to Home Screen” or “Install app” option.</p></section>
+  </dialog>
+  <dialog id="osCommandDialog" class="os-command-dialog" aria-label="Search commands">
+    <label class="os-command-field"><span aria-hidden="true">⌕</span><input id="osCommandInput" type="search" autocomplete="off" aria-label="Search DeadlineDesk" placeholder="Search assignments or type a command…"><kbd>ESC</kbd></label>
+    <div id="osCommandResults" class="os-command-results" role="listbox"></div>
+    <div class="os-command-footer">↑ ↓ navigate · Enter select · Esc close</div>
+  </dialog>
+  <dialog id="osTourDialog" class="os-tour-dialog" aria-labelledby="osTourTitle">
+    <div class="os-tour-top"><span id="osTourCount">STEP 1 OF 4</span><button type="button" id="osTourClose" aria-label="Close tour">×</button></div>
+    <div class="os-tour-art" aria-hidden="true">✦</div>
+    <h2 id="osTourTitle">Welcome to DeadlineDesk OS</h2>
+    <p id="osTourCopy">Organize your assignments in one beautiful place.</p>
+    <div class="os-tour-buttons"><button type="button" class="os-action-secondary" id="osTourBack">Back</button><button type="button" class="os-action-primary" id="osTourNext">Continue →</button></div>
+  </dialog>
+
+  <dialog id="ddCampusDialog" class="dd-campus-dialog" aria-labelledby="ddCampusTitle" aria-describedby="ddCampusSubtitle">
+    <form id="ddCampusForm">
+      <div class="dd-campus-dialog-head"><span class="dd-campus-dialog-icon" aria-hidden="true">🎓</span><button type="button" id="ddCampusClose" class="dd-campus-x" aria-label="Close college selection">×</button></div>
+      <span class="dd-campus-eyebrow">PERSONALIZE YOUR WORKSPACE</span>
+      <h2 id="ddCampusTitle">Where do you study?</h2>
+      <p id="ddCampusSubtitle">Choose your institution to see the right campus hub. You can change it later in Campus Hub.</p>
+      <div class="dd-campus-options" role="radiogroup" aria-label="Your college">
+        <label class="dd-campus-choice"><input type="radio" name="ddCollege" value="mirai" required><span class="dd-campus-choice-icon" aria-hidden="true">M</span><span class="dd-campus-choice-label"><strong>Mirai</strong><small>Mirai School of Technology</small></span><span class="dd-campus-choice-check" aria-hidden="true">✓</span></label>
+        <label class="dd-campus-choice"><input type="radio" name="ddCollege" value="stride" required><span class="dd-campus-choice-icon" aria-hidden="true">S</span><span class="dd-campus-choice-label"><strong>Stride</strong><small>Stride School of Business</small></span><span class="dd-campus-choice-check" aria-hidden="true">✓</span></label>
+        <label class="dd-campus-choice"><input type="radio" name="ddCollege" value="jagannath" required><span class="dd-campus-choice-icon" aria-hidden="true">J</span><span class="dd-campus-choice-label"><strong>Jagannath University</strong><small>Save your class WhatsApp group</small></span><span class="dd-campus-choice-check" aria-hidden="true">✓</span></label>
+      </div>
+      <label class="dd-campus-whatsapp-label" for="ddCampusOnboardingWhatsApp">Class WhatsApp assignment group (optional)</label>
+      <input id="ddCampusOnboardingWhatsApp" type="url" maxlength="450" inputmode="url" autocomplete="off" placeholder="https://chat.whatsapp.com/...">
+      <p class="dd-campus-hint" id="ddCampusGroupHint">Optional: save your class WhatsApp assignment-group invite. You can add it later.</p>
+      <p class="dd-campus-error" id="ddCampusError" role="alert" aria-live="assertive"></p>
+      <div class="dd-campus-dialog-actions"><button type="button" id="ddCampusLater" class="dd-campus-later">Maybe later</button><button type="submit" class="dd-campus-save">Save my campus →</button></div>
+      <p class="dd-campus-disclosure">Your college choice and group shortcut are stored only in this browser, separately for each signed-in Google account. This is not cloud sync.</p>
+    </form>
+  </dialog>
+  <dialog id="ddAuthDialog" class="dd-auth-dialog" aria-labelledby="ddAuthTitle" aria-describedby="ddAuthSubtitle">
+    <div class="dd-auth-shell">
+      <div class="dd-auth-showcase" aria-hidden="true">
+        <div class="dd-auth-bg-glow"></div>
+        <div class="dd-auth-particles"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="dd-auth-brand-row">
+          <span class="dd-auth-logo-mark">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/></svg>
+          </span>
+          <div>
+            <span class="dd-auth-brand-name">DeadlineDesk <b>OS</b></span>
+            <small>ACADEMIC COMMAND CENTER</small>
+          </div>
+        </div>
+        <div class="dd-auth-orbital-stage">
+          <div class="dd-orbital-ring ring-1"></div>
+          <div class="dd-orbital-ring ring-2"></div>
+          <div class="dd-orbital-core"><span>✦</span></div>
+          <div class="dd-orbital-sat sat-1"></div>
+          <div class="dd-orbital-sat sat-2"></div>
+          <div class="dd-orbital-card card-1"><strong>Data Structures Lab</strong><small>Due tomorrow · High</small></div>
+          <div class="dd-orbital-card card-2"><strong>Focus Session</strong><small>25:00 Deep Work</small></div>
+        </div>
+        <div class="dd-auth-showcase-copy">
+          <h3>Every deadline, in clear orbit.</h3>
+          <p>Plan assignments, launch 3D Deadline Universe, study with DeskPilot AI, and keep your campus hub one tap away.</p>
+        </div>
+      </div>
+
+      <div class="dd-auth-panel">
+        <div class="dd-auth-head">
+          <div class="dd-auth-symbol" aria-hidden="true">✦</div>
+          <button type="button" class="dd-auth-close" id="ddAuthClose" aria-label="Close login">×</button>
+        </div>
+        <span class="dd-auth-eyebrow">STUDENT WORKSPACE</span>
+        <h2 id="ddAuthTitle">Welcome to DeadlineDesk OS</h2>
+        <p id="ddAuthSubtitle" class="dd-auth-subtitle">Sign in with your Google account to personalize your campus hub, or continue as a guest.</p>
+
+        <div id="ddAccountCard" class="dd-auth-account" hidden>
+          <span id="ddAccountAvatar" class="dd-auth-avatar" aria-hidden="true">G</span>
+          <div class="dd-auth-account-meta">
+            <strong id="ddAccountName"></strong>
+            <small id="ddAccountEmail"></small>
+          </div>
+        </div>
+
+        <form id="ddDisplayNameForm" class="dd-display-name-editor" hidden>
+          <label for="ddDisplayNameInput">Preferred display name <span>(on this device)</span></label>
+          <input id="ddDisplayNameInput" type="text" minlength="2" maxlength="40" autocomplete="nickname" placeholder="Enter your preferred name" required>
+          <div class="dd-display-name-actions">
+            <button type="submit" class="dd-display-name-save">Save name</button>
+            <button type="button" id="ddDisplayNameReset" class="dd-display-name-reset">Use Google name</button>
+          </div>
+          <p id="ddDisplayNameStatus" role="status" aria-live="polite"></p>
+          <small>Display names are personal labels shown across your workspace on this device.</small>
+        </form>
+
+        <button type="button" id="ddGoogleLogin" class="dd-google-login" disabled>
+          <span class="dd-google-spinner" aria-hidden="true"></span>
+          <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.73 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.23 5.48-4.69 7.18l7.73 6C44.49 38.04 46.98 31.9 46.98 24.55Z"/><path fill="#FBBC05" d="M10.53 28.59a14.41 14.41 0 0 1-.75-4.59c0-1.6.27-3.15.76-4.59l-7.98-6.2A24 24 0 0 0 0 24c0 3.87.93 7.52 2.56 10.79l7.97-6.2Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.27 0-11.57-4.22-13.47-9.91l-7.97 6.2C6.51 42.62 14.62 48 24 48Z"/></svg>
+          <span id="ddGoogleLabel">Continue with Google</span>
+        </button>
+
+        <button type="button" id="ddGoogleLogout" class="dd-auth-signout" hidden>Sign out of Google</button>
+        <button type="button" id="ddAuthRetry" class="dd-auth-retry" hidden>Retry Google sign-in</button>
+        <button type="button" id="ddGuestContinue" class="dd-auth-guest">Continue as guest</button>
+
+        <p id="ddAuthStatus" class="dd-auth-status" role="status" aria-live="polite"></p>
+        <div id="ddSupabaseSetup" class="dd-auth-setup" hidden>
+          <strong>Google sign-in is currently unavailable</strong>
+          <p>You can continue as a guest—your assignments, calendar, and study tools still work on this device.</p>
+        </div>
+        <p class="dd-auth-privacy"><strong>Privacy note:</strong> Google sign-in identifies your account and personalizes your campus hub. Assignments and PDFs stay on this device and are not synced across devices.</p>
+      </div>
+    </div>
+  </dialog>
+  <div id="osToast" role="status" aria-live="polite" class="os-toast" hidden></div>
+</body>
+</html>

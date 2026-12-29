@@ -1,0 +1,19 @@
+{
+  "name": "deadlinedesk-os",
+  "version": "3.0.0",
+  "private": true,
+  "description": "DeadlineDesk OS — Academic planning, 3D Universe, local Ollama DeskPilot, and student productivity tools",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check app.js && node --check universe3d.js && node --check deskpilot.js && node --check api/desk-pilot.js && node --check server.js && node --check os-upgrades.js && node --check api/supabase-config.js && node --check auth.js && node --check campus-profile.js && node --check service-worker.js && node --check test-os-upgrades.cjs",
+    "doctor": "node doctor.cjs",
+    "test:ollama": "node test-ollama-integration.cjs",
+    "test:os": "node test-os-upgrades.cjs",
+    "test": "npm run check && npm run test:os && npm run test:ollama && npm run test:auth && npm run test:campus && npm run test:mobile && npm run test:universe-touch && npm run test:display-name",
+    "test:auth": "node tests/auth-config.cjs",
+    "test:campus": "node tests/campus-profile.cjs",
+    "test:mobile": "node tests/mobile-performance.cjs",
+    "test:universe-touch": "node tests/mobile-universe-touch.cjs",
+    "test:display-name": "node tests/display-name.cjs"
+  }
+}
